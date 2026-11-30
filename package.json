@@ -18,18 +18,40 @@
   "build": {
     "appId": "app.gputurbo.optimizer",
     "productName": "GPU Turbo",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "preload.js", "src/**/*", "package.json"],
-    "extraResources": [{ "from": "engine", "to": "engine" }],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "engine",
+        "to": "engine"
+      }
+    ],
     "win": {
-      "target": ["nsis", "portable"],
+      "target": [
+        "nsis",
+        "portable"
+      ],
       "requestedExecutionLevel": "requireAdministrator"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "GPU Turbo"
+      "shortcutName": "GPU Turbo",
+      "artifactName": "GPU-Turbo-Setup-${version}.exe"
     },
-    "portable": { "artifactName": "GPU-Turbo-${version}-portable.exe" }
+    "portable": {
+      "artifactName": "GPU-Turbo-${version}-portable.exe"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LIPMO/optimizer-pc.git"
   }
 }
