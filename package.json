@@ -1,7 +1,7 @@
 {
   "name": "gpu-turbo",
   "productName": "GPU Turbo",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Optimiseur pour cartes graphiques NVIDIA sous Windows : profils Haute Perf et Full Perf, surveillance en temps réel, restauration complète.",
   "main": "main.js",
   "license": "MIT",
@@ -35,8 +35,24 @@
     ],
     "win": {
       "target": [
-        "nsis",
-        "portable"
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "requestedExecutionLevel": "requireAdministrator"
     },
@@ -48,6 +64,9 @@
     },
     "portable": {
       "artifactName": "GPU-Turbo-${version}-portable.exe"
+    },
+    "zip": {
+      "artifactName": "GPU-Turbo-${version}-win-x64.zip"
     }
   },
   "repository": {
