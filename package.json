@@ -54,7 +54,8 @@
           ]
         }
       ],
-      "requestedExecutionLevel": "requireAdministrator"
+      "requestedExecutionLevel": "requireAdministrator",
+      "artifactName": "GPU-Turbo-${version}-win-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -64,9 +65,6 @@
     },
     "portable": {
       "artifactName": "GPU-Turbo-${version}-portable.exe"
-    },
-    "zip": {
-      "artifactName": "GPU-Turbo-${version}-win-x64.zip"
     }
   },
   "repository": {
