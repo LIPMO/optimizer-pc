@@ -61,6 +61,11 @@ jobs:
 
       - run: npm ci
 
+      - name: Version
+        id: ver
+        shell: bash
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
       - name: Compilation (installeur + portable)
         run: npx electron-builder --win --publish never
 
@@ -73,15 +78,17 @@ jobs:
           name: gpu-turbo-windows
           path: dist/*.exe
 
-      # --- Publication (uniquement sur un tag v*) ---
+      # --- Publication (tag v* poussé, ou lancement manuel : le tag v<version> est créé) ---
       - name: Release GitHub
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          name: GPU Turbo ${{ github.ref_name }}
+          tag_name: v${{ steps.ver.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: GPU Turbo v${{ steps.ver.outputs.version }}
           files: dist/*.exe
           body: |
-            ## GPU Turbo ${{ github.ref_name }}
+            ## GPU Turbo v${{ steps.ver.outputs.version }}
 
             Optimiseur pour cartes graphiques NVIDIA sous Windows 10/11 : profils **Haute Perf** et **Full Perf**, surveillance en temps réel, restauration complète.
 
