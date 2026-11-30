@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPU Turbo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Barre latérale -->
+    <aside class="sidebar">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" class="logo-bg"/>
+          <path d="M18.5 4 8 18h7l-1.5 10L24 14h-7z" class="logo-bolt"/>
+        </svg>
+        <div>
+          <div class="brand-name">GPU Turbo</div>
+          <div class="brand-sub">Optimiseur NVIDIA</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"/></svg>
+          Tableau de bord
+        </button>
+        <button class="nav-item" data-view="profiles">
+          <svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg>
+          Profils
+        </button>
+        <button class="nav-item" data-view="apps">
+          <svg viewBox="0 0 24 24"><path d="M21 6H3a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zM10 13H8v2H6v-2H4v-2h2V9h2v2h2zm5 2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+          Jeux &amp; applis
+        </button>
+        <button class="nav-item" data-view="log">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16v2H4zm0 5h16v2H4zm0 5h10v2H4zm0 5h16v2H4z"/></svg>
+          Journal
+          <span class="nav-badge" id="logBadge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="about">
+          <svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg>
+          À propos
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="pill" id="adminPill"><span class="dot"></span><span>Vérification…</span></div>
+        <div class="version" id="version"></div>
+      </div>
+    </aside>
+
+    <!-- Contenu -->
+    <main class="main">
+      <div id="banner" class="banner" hidden></div>
+
+      <!-- TABLEAU DE BORD -->
+      <section class="view active" id="view-dashboard">
+        <header class="view-head">
+          <div>
+            <h1>Tableau de bord</h1>
+            <p class="muted">Surveillance en temps réel et état des optimisations.</p>
+          </div>
+          <div class="head-actions">
+            <select id="gpuSelect" class="select" hidden></select>
+            <button class="btn ghost" id="refreshStatus">
+              <svg viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg>
+              Actualiser
+            </button>
+          </div>
+        </header>
+
+        <div class="gpu-hero card">
+          <div class="gpu-hero-main">
+            <div class="eyebrow">Carte graphique</div>
+            <div class="gpu-name" id="gpuName">—</div>
+            <div class="gpu-meta" id="gpuMeta"></div>
+          </div>
+          <div class="gpu-hero-side">
+            <div class="eyebrow">Profil actif</div>
+            <div class="profile-badge" id="profileBadge">Aucun</div>
+            <div class="muted small" id="profileDate"></div>
+          </div>
+        </div>
+
+        <div class="tiles" id="tiles">
+          <div class="tile" data-metric="temp">
+            <div class="tile-head"><span>Température</span><span class="tile-sub" id="tempSub"></span></div>
+            <div class="tile-value"><span id="tempVal">—</span><small>°C</small></div>
+            <canvas class="spark" id="sparkTemp"></canvas>
+          </div>
+          <div class="tile" data-metric="util">
+            <div class="tile-head"><span>Charge GPU</span><span class="tile-sub" id="utilSub"></span></div>
+            <div class="tile-value"><span id="utilVal">—</span><small>%</small></div>
+            <canvas class="spark" id="sparkUtil"></canvas>
+          </div>
+          <div class="tile" data-metric="clock">
+            <div class="tile-head"><span>Fréquence GPU</span><span class="tile-sub" id="clockSub"></span></div>
+            <div class="tile-value"><span id="clockVal">—</span><small>MHz</small></div>
+            <canvas class="spark" id="sparkClock"></canvas>
+          </div>
+          <div class="tile" data-metric="power">
+            <div class="tile-head"><span>Consommation</span><span class="tile-sub" id="powerSub"></span></div>
+            <div class="tile-value"><span id="powerVal">—</span><small>W</small></div>
+            <canvas class="spark" id="sparkPower"></canvas>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>Détails</h2><span class="live" id="liveDot">en direct</span></div>
+            <dl class="kv" id="details">
+              <div><dt>VRAM</dt><dd id="dVram">—</dd></div>
+              <div><dt>Fréquence mémoire</dt><dd id="dMem">—</dd></div>
+              <div><dt>Ventilateur</dt><dd id="dFan">—</dd></div>
+              <div><dt>État de performance</dt><dd id="dPstate">—</dd></div>
+              <div><dt>Lien PCIe</dt><dd id="dPcie">—</dd></div>
+              <div><dt>Limite de puissance</dt><dd id="dPl">—</dd></div>
+              <div><dt>Plan d'alimentation</dt><dd id="dScheme">—</dd></div>
+              <div><dt>Système</dt><dd id="dOs">—</dd></div>
+            </dl>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>État des optimisations</h2>
+              <span class="muted small" id="tweakCount"></span>
+            </div>
+            <div class="state-list" id="stateList"></div>
+          </div>
+        </div>
+
+        <div class="quick card">
+          <div>
+            <h2>Optimisation rapide</h2>
+            <p class="muted small">Applique un profil complet avec ses réglages recommandés. Tout est sauvegardé et réversible.</p>
+          </div>
+          <div class="quick-actions">
+            <button class="btn primary" data-quick="HautePerf">Haute Perf</button>
+            <button class="btn danger" data-quick="FullPerf">Full Perf</button>
+            <button class="btn ghost" data-action="restore">Restaurer</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILS -->
+      <section class="view" id="view-profiles">
+        <header class="view-head">
+          <div>
+            <h1>Profils</h1>
+            <p class="muted">Choisissez un profil, ajustez les réglages, puis appliquez.</p>
+          </div>
+          <label class="switch-label">
+            <input type="checkbox" id="restorePointToggle" checked>
+            <span class="switch"></span>
+            Créer un point de restauration avant
+          </label>
+        </header>
+
+        <div class="profiles">
+          <article class="profile card" data-preset="HautePerf">
+            <div class="profile-top">
+              <div class="profile-icon high">
+                <svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg>
+              </div>
+              <div>
+                <h2>Haute Perf</h2>
+                <p class="muted small">Performances élevées au quotidien. Le GPU reste silencieux et économe au repos.</p>
+              </div>
+            </div>
+            <div class="tweak-groups" data-list="HautePerf"></div>
+            <div class="profile-foot">
+              <span class="muted small" data-count="HautePerf"></span>
+              <button class="btn primary" data-apply="HautePerf">Appliquer Haute Perf</button>
+            </div>
+          </article>
+
+          <article class="profile card full" data-preset="FullPerf">
+            <div class="profile-top">
+              <div class="profile-icon full">
+                <svg viewBox="0 0 24 24"><path d="M11 1 2 13h6l-1 10 3-4 1 1 9-12h-6l1-6z"/></svg>
+              </div>
+              <div>
+                <h2>Full Perf</h2>
+                <p class="muted small">Performances maximales sans compromis : latence minimale, limite de puissance au max. Plus de chaleur et de consommation.</p>
+              </div>
+            </div>
+            <div class="tweak-groups" data-list="FullPerf"></div>
+            <div class="profile-foot">
+              <span class="muted small" data-count="FullPerf"></span>
+              <button class="btn danger" data-apply="FullPerf">Appliquer Full Perf</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="card restore-card">
+          <div>
+            <h2>Restaurer les réglages d'origine</h2>
+            <p class="muted small">Remet chaque valeur modifiée exactement comme avant (registre, plan d'alimentation, limite de puissance, services, réglages du pilote).</p>
+          </div>
+          <div class="quick-actions">
+            <button class="btn ghost" data-action="restorePoint">Point de restauration</button>
+            <button class="btn ghost" data-action="restore">Restaurer</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- JEUX & APPLIS -->
+      <section class="view" id="view-apps">
+        <header class="view-head">
+          <div>
+            <h1>Jeux &amp; applis</h1>
+            <p class="muted">Forcez le GPU NVIDIA pour un jeu (indispensable sur les PC portables avec deux GPU).</p>
+          </div>
+          <button class="btn primary" id="addApp">
+            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>
+            Ajouter un jeu
+          </button>
+        </header>
+        <div class="card">
+          <div class="app-list" id="appList"></div>
+        </div>
+      </section>
+
+      <!-- JOURNAL -->
+      <section class="view" id="view-log">
+        <header class="view-head">
+          <div>
+            <h1>Journal</h1>
+            <p class="muted">Détail de chaque opération effectuée.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn ghost" id="openDataDir">Ouvrir le dossier</button>
+            <button class="btn ghost" id="clearLog">Effacer</button>
+          </div>
+        </header>
+        <div class="card console" id="console"></div>
+      </section>
+
+      <!-- À PROPOS -->
+      <section class="view" id="view-about">
+        <header class="view-head">
+          <div>
+            <h1>À propos</h1>
+            <p class="muted">Comment fonctionne GPU Turbo.</p>
+          </div>
+        </header>
+        <div class="grid-2">
+          <div class="card prose">
+            <h2>Ce que fait l'outil</h2>
+            <p>GPU Turbo applique des réglages documentés de Windows et du pilote NVIDIA. Chaque valeur d'origine est enregistrée dans <code>%ProgramData%\GPUTurbo\backup.json</code> avant d'être modifiée, et le bouton <strong>Restaurer</strong> remet tout en l'état.</p>
+            <p>Les réglages du pilote (mode d'alimentation, faible latence, filtrage, cache de shaders…) sont écrits dans le profil global via <strong>NVIDIA Profile Inspector</strong>, un outil open source téléchargé automatiquement depuis GitHub au premier usage.</p>
+            <p>GPU Turbo ne fait <strong>pas</strong> d'overclocking des fréquences et ne désactive aucune protection de sécurité de Windows.</p>
+            <div class="row">
+              <button class="btn ghost" id="npiBtn">Installer Profile Inspector</button>
+              <button class="btn ghost" id="npiLink">Page du projet</button>
+            </div>
+          </div>
+          <div class="card prose">
+            <h2>Bon à savoir</h2>
+            <ul>
+              <li>Un <strong>redémarrage</strong> est nécessaire pour la planification GPU matérielle (HAGS) et certains réglages Windows.</li>
+              <li><strong>Full Perf</strong> augmente la consommation au repos et la chaleur : idéal pour un PC fixe de jeu, déconseillé sur batterie.</li>
+              <li>Les jeux qui utilisent <strong>NVIDIA Reflex</strong> gèrent eux-mêmes la latence : activez Reflex dans le jeu.</li>
+              <li>Mettez à jour votre pilote NVIDIA avant d'optimiser.</li>
+            </ul>
+            <p class="muted small">GPU Turbo est un projet indépendant, non affilié à NVIDIA Corporation. NVIDIA est une marque de NVIDIA Corporation.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Fenêtre d'exécution -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="spinner" id="modalSpinner"></div>
+        <div>
+          <h2 id="modalTitle">Application…</h2>
+          <p class="muted small" id="modalSub"></p>
+        </div>
+      </div>
+      <div class="console modal-console" id="modalConsole"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script src="catalog.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "name": "gpu-turbo",
+  "productName": "GPU Turbo",
+  "version": "1.0.0",
+  "description": "Optimiseur pour cartes graphiques NVIDIA sous Windows : profils Haute Perf et Full Perf, surveillance en temps réel, restauration complète.",
+  "main": "main.js",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "dist:portable": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "app.gputurbo.optimizer",
+    "productName": "GPU Turbo",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "src/**/*", "package.json"],
+    "extraResources": [{ "from": "engine", "to": "engine" }],
+    "win": {
+      "target": ["nsis", "portable"],
+      "requestedExecutionLevel": "requireAdministrator"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "GPU Turbo"
+    },
+    "portable": { "artifactName": "GPU-Turbo-${version}-portable.exe" }
+  }
+}
